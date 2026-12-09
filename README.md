@@ -29,6 +29,7 @@ Those are the supported and tested versions of TrueNAS in combination with this 
 |24.04.x|:white_check_mark:|`v1.x.x`|:white_check_mark: by [@Supporterino](https://www.github.com/Supporterino)|
 |24.10.x|:white_check_mark:|`v1.x.x`|:white_check_mark: by [@Supporterino](https://www.github.com/Supporterino)|
 |25.04.x|:white_check_mark:|`v2.x.x`|:white_check_mark: by [@Supporterino](https://www.github.com/Supporterino)|
+|25.10.x|:white_check_mark:|`v2.x.x`|:white_check_mark: by [@rene-bos](https://www.github.com/rene-bos)|
 |27.x|:white_check_mark:|`v2.x.x`|:white_check_mark: by [@rene-bos](https://www.github.com/rene-bos)|
 
 ## Getting Started
