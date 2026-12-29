@@ -68,7 +68,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -146,10 +146,10 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "cpu_temperature{instance=~\"$instance\", cpu=~\"$cpu\"}",
+          "expr": "cpu_temperature{instance=~\"$instance\", cpu=~\"$cpu\", cpu!~\"cpucpu.*\"}\nor label_replace(cpu_temperature{instance=~\"$instance\", cpu=~\"cpu($cpu)\", cpu=~\"cpucpu.*\"}, \"cpu\", \"$1\", \"cpu\", \"cpu(cpu.*)\")",
           "legendFormat": "{{cpu}}",
           "range": true,
           "refId": "A"
@@ -161,7 +161,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -239,10 +239,10 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "disk_temperature{instance=~\"$instance\", serial=~\"$disk\"}",
+          "expr": "disk_temperature{instance=~\"$instance\", serial=~\"$disk\"}\nor on (instance) label_replace({instance=~\"$instance\", __name__=~\"truenas_.+_sensors_temperature_(drivetemp_scsi_.+_temp1|nvme_pci_.+_temp1_Composite)_input_input\", __name__=~\".+_sensors_temperature_($disk)_temp1(_Composite)?_input_input\"}, \"serial\", \"$1\", \"__name__\", \".+_sensors_temperature_(.+)_temp1(_Composite)?_input_input\")",
           "legendFormat": "{{serial}}",
           "range": true,
           "refId": "A"
@@ -254,7 +254,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_PROMETHEUS}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -309,10 +309,10 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
-          "expr": "max(cpu_temperature{instance=~\"$instance\"} or disk_temperature{instance=~\"$instance\"})",
+          "expr": "max(\n  cpu_temperature{instance=~\"$instance\"}\n  or (disk_temperature{instance=~\"$instance\", serial!=\"\"} or on (instance) {instance=~\"$instance\", __name__=~\"truenas_.+_sensors_temperature_(drivetemp_scsi_.+_temp1|nvme_pci_.+_temp1_Composite)_input_input\"})\n)",
           "legendFormat": "Max Temperature",
           "range": true,
           "refId": "A"
@@ -325,14 +325,27 @@
   "refresh": "",
   "schemaVersion": 38,
   "style": "dark",
-  "tags": [],
+  "tags": [
+    "truenas"
+  ],
   "templating": {
     "list": [
+      {
+        "current": {
+          "value": "${DS_PROMETHEUS}"
+        },
+        "label": "Data source",
+        "name": "datasource",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "type": "datasource"
+      },
       {
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
+          "uid": "${datasource}"
         },
         "definition": "label_values(cpu_temperature, instance)",
         "hide": 0,
@@ -355,7 +368,7 @@
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
+          "uid": "${datasource}"
         },
         "definition": "label_values(cpu_temperature{instance=~\"$instance\"}, cpu)",
         "hide": 0,
@@ -369,7 +382,7 @@
           "refId": "StandardVariableQuery"
         },
         "refresh": 1,
-        "regex": "",
+        "regex": "/^(?:cpu)?(cpu.*)$/",
         "skipUrlSync": false,
         "sort": 0,
         "type": "query"
@@ -378,9 +391,9 @@
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "${DS_PROMETHEUS}"
+          "uid": "${datasource}"
         },
-        "definition": "label_values(disk_temperature{instance=~\"$instance\"}, serial)",
+        "definition": "query_result(group by (serial) (disk_temperature{instance=~\"$instance\", serial!=\"\"} or on (instance) label_replace({instance=~\"$instance\", __name__=~\"truenas_.+_sensors_temperature_(drivetemp_scsi_.+_temp1|nvme_pci_.+_temp1_Composite)_input_input\"}, \"serial\", \"$1\", \"__name__\", \".+_sensors_temperature_(.+)_temp1(_Composite)?_input_input\")))",
         "hide": 0,
         "includeAll": true,
         "label": "Disk",
@@ -388,11 +401,12 @@
         "name": "disk",
         "options": [],
         "query": {
-          "query": "label_values(disk_temperature{instance=~\"$instance\"}, serial)",
-          "refId": "StandardVariableQuery"
+          "qryType": 3,
+          "query": "query_result(group by (serial) (disk_temperature{instance=~\"$instance\", serial!=\"\"} or on (instance) label_replace({instance=~\"$instance\", __name__=~\"truenas_.+_sensors_temperature_(drivetemp_scsi_.+_temp1|nvme_pci_.+_temp1_Composite)_input_input\"}, \"serial\", \"$1\", \"__name__\", \".+_sensors_temperature_(.+)_temp1(_Composite)?_input_input\")))",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "refresh": 1,
-        "regex": "",
+        "refresh": 2,
+        "regex": "/serial=\"([^\"]+)\"/",
         "skipUrlSync": false,
         "sort": 0,
         "type": "query"
@@ -405,8 +419,8 @@
   },
   "timepicker": {},
   "timezone": "",
-  "title": "TrueNAS Scale - Temperature Overview",
+  "title": "TrueNAS Scale / Temperature Overview",
   "uid": "temperature_overview",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }

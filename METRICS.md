@@ -25,8 +25,8 @@ Both memeory statistics from TrueNAS are exported on the onside the physical mem
 
 |Metric name|Labels|Unit|Description|
 |-----------|------|----|-----------|
-|`disk_io`|<ul><li>`disk` name of the disk</li><li>`op` type of operation</li></ul>|`KiB`|The I/O operations of an individual disk devided by the kind of operation.|
-|`disk_io_ops`|<ul><li>`disk` name of the disk</li><li>`op` type of operation</li></ul>|`ops/sec`|The amount of I/O operations per disk and operation type.|
+|`disk_io`|<ul><li>`disk` name of the disk</li><li>`op` type of operation</li></ul>|`KiB/s`|Disk I/O bandwidth by operation type.|
+|`disk_io_ops`|<ul><li>`disk` name of the disk</li><li>`op` type of operation</li></ul>|`ops/sec`|Disk operations per second by operation type. Merged requests use `merged_reads`, `merged_writes` and `merged_discards`.|
 |`disk_io_backlog`|`disk` name of the disk|`ms`|Shows the time an operation remains in the backlog of the disk and awaits the execution.|
 |`disk_busy`|`disk` name of the disk|`ms`|The amount of time the disk was busy with I/O operations.|
 |`disk_utilization`|`disk` name of the disk|`percent`|Percent of time the disk was busy doing any operation. Modern SSDs can do multiple operations in parallel so a high value ins't necesarly a warning.|

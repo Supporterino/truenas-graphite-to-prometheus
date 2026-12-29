@@ -1,8 +1,8 @@
 {
   "__inputs": [
     {
-      "name": "DS_MIMIR",
-      "label": "Mimir",
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
       "description": "",
       "type": "datasource",
       "pluginId": "prometheus",
@@ -61,7 +61,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -86,7 +86,9 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         },
         "overrides": []
       },
@@ -116,13 +118,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(cgroup_cpu_limit{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"})",
-          "legendFormat": "__auto",
+          "expr": "cgroup_cpu_limit{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
+          "legendFormat": "{{cgroup}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         }
       ],
@@ -132,7 +134,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -157,7 +159,9 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         },
         "overrides": []
       },
@@ -187,13 +191,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(cgroup_cpu_throttled{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"})",
-          "legendFormat": "__auto",
+          "expr": "cgroup_cpu_throttled{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}\nor on (instance, cgroup) label_replace(cgroup_cpu_throttled{job=\"$job\", instance=\"$instance\", cgroup=~\"($cgroup)[.]throttled\"}, \"cgroup\", \"$1\", \"cgroup\", \"(.+)[.]throttled\")",
+          "legendFormat": "{{cgroup}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         }
       ],
@@ -203,7 +207,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -228,7 +232,9 @@
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percent",
+          "min": 0,
+          "max": 100
         },
         "overrides": []
       },
@@ -258,13 +264,13 @@
       "targets": [
         {
           "editorMode": "code",
-          "expr": "sum(cgroup_mem_utilization{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"})",
-          "legendFormat": "__auto",
+          "expr": "cgroup_mem_utilization{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
+          "legendFormat": "{{cgroup}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         }
       ],
@@ -274,7 +280,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -330,12 +336,12 @@
         {
           "editorMode": "code",
           "expr": "cgroup_pgfaults{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "{{type}}",
+          "legendFormat": "{{cgroup}} - {{type}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         }
       ],
@@ -427,13 +433,13 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_cpu_usage{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{type}}",
+          "legendFormat": "{{cgroup}} - {{type}}",
           "range": true,
           "refId": "B"
         }
@@ -444,7 +450,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -526,12 +532,12 @@
         {
           "editorMode": "code",
           "expr": "cgroup_mem_usage{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "{{type}}",
+          "legendFormat": "{{cgroup}} - {{type}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         }
       ],
@@ -541,7 +547,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -623,24 +629,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_cpu_full_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_cpu_some_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "B"
         }
@@ -651,7 +657,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -733,24 +739,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_cpu_full_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "full",
+          "legendFormat": "{{cgroup}} - full",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_cpu_some_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "some",
+          "legendFormat": "{{cgroup}} - some",
           "range": true,
           "refId": "B"
         }
@@ -761,7 +767,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -843,24 +849,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_mem_full_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_mem_some_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "B"
         }
@@ -871,7 +877,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -953,24 +959,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_mem_full_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "full",
+          "legendFormat": "{{cgroup}} - full",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_mem_some_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "some",
+          "legendFormat": "{{cgroup}} - some",
           "range": true,
           "refId": "B"
         }
@@ -981,7 +987,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1063,24 +1069,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_io_full_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_io_some_pressure{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "{{dimension}}",
+          "legendFormat": "{{cgroup}} - {{dimension}}",
           "range": true,
           "refId": "B"
         }
@@ -1091,7 +1097,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "${DS_MIMIR}"
+        "uid": "${datasource}"
       },
       "fieldConfig": {
         "defaults": {
@@ -1173,24 +1179,24 @@
         {
           "editorMode": "code",
           "expr": "cgroup_io_full_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
-          "legendFormat": "full",
+          "legendFormat": "{{cgroup}} - full",
           "range": true,
           "refId": "A",
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           }
         },
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "${DS_MIMIR}"
+            "uid": "${datasource}"
           },
           "editorMode": "code",
           "expr": "cgroup_io_some_pressure_stall_time{job=\"$job\", instance=\"$instance\", cgroup=~\"$cgroup\"}",
           "hide": false,
           "instant": false,
-          "legendFormat": "some",
+          "legendFormat": "{{cgroup}} - some",
           "range": true,
           "refId": "B"
         }
@@ -1207,7 +1213,9 @@
   "templating": {
     "list": [
       {
-        "current": {},
+        "current": {
+          "value": "${DS_PROMETHEUS}"
+        },
         "label": "Data source",
         "name": "datasource",
         "options": [],
@@ -1219,7 +1227,7 @@
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "$datasource"
+          "uid": "${datasource}"
         },
         "definition": "label_values(uptime,job)",
         "includeAll": false,
@@ -1238,7 +1246,7 @@
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "${DS_MIMIR}"
+          "uid": "${datasource}"
         },
         "definition": "label_values(uptime{job=\"$job\"},instance)",
         "includeAll": false,
@@ -1254,13 +1262,12 @@
         "type": "query"
       },
       {
-        "allValue": ".*",
         "current": {},
         "datasource": {
           "type": "prometheus",
-          "uid": "$datasource"
+          "uid": "${datasource}"
         },
-        "definition": "label_values(cgroup_cpu_usage{instance=\"$instance\", job=\"$job\"},cgroup)",
+        "definition": "label_values(cgroup_cpu_usage{job=\"$job\", instance=\"$instance\", cgroup!~\"systemd_.*\", type=~\"user|system\"},cgroup)",
         "includeAll": true,
         "label": "cgroup",
         "multi": true,
@@ -1268,56 +1275,13 @@
         "options": [],
         "query": {
           "qryType": 1,
-          "query": "label_values(cgroup_cpu_usage{instance=\"$instance\", job=\"$job\"},cgroup)",
+          "query": "label_values(cgroup_cpu_usage{job=\"$job\", instance=\"$instance\", cgroup!~\"systemd_.*\", type=~\"user|system\"},cgroup)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
         "refresh": 1,
         "regex": "",
         "sort": 1,
         "type": "query"
-      },
-      {
-        "current": {
-          "text": "5m",
-          "value": "5m"
-        },
-        "includeAll": false,
-        "label": "Smoothing",
-        "name": "smooth",
-        "options": [
-          {
-            "selected": false,
-            "text": "1m",
-            "value": "1m"
-          },
-          {
-            "selected": true,
-            "text": "5m",
-            "value": "5m"
-          },
-          {
-            "selected": false,
-            "text": "15m",
-            "value": "15m"
-          },
-          {
-            "selected": false,
-            "text": "1h",
-            "value": "1h"
-          },
-          {
-            "selected": false,
-            "text": "1d",
-            "value": "1d"
-          },
-          {
-            "selected": false,
-            "text": "1w",
-            "value": "1w"
-          }
-        ],
-        "query": "1m,5m,15m,1h,1d,1w",
-        "type": "custom"
       }
     ]
   },
@@ -1329,6 +1293,6 @@
   "timezone": "cet",
   "title": "TrueNAS Scale / CGroups/Containers",
   "uid": "truenas-cgroups",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }
